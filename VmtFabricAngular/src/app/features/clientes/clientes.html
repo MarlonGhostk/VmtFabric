@@ -1,0 +1,32 @@
+<section class="panel module-panel">
+  <div class="toolbar">
+    <label class="table-search"><span class="material-symbols-outlined">search</span><input [(ngModel)]="searchTerm" type="search" aria-label="Buscar clientes" placeholder="Nombre, código o correo"></label>
+    <button class="primary-button" type="button" (click)="create()"><span class="material-symbols-outlined">add</span>Nuevo cliente</button>
+  </div>
+  <p *ngIf="error" class="error-banner" role="alert">{{ error }}</p>
+  <div *ngIf="editorOpen" class="editor-card">
+    <div class="panel-heading"><div><h2>{{ editingId === null ? 'Nuevo cliente' : 'Editar cliente' }}</h2><p>Ingresa los datos de contacto y relación comercial.</p></div><button class="icon-button" type="button" aria-label="Cerrar formulario" (click)="editorOpen = false">×</button></div>
+    <form class="form-grid" (ngSubmit)="save()">
+      <label>Nombre *<input [(ngModel)]="form.nombre" name="nombre" required maxlength="150"></label>
+      <label>Correo *<input [(ngModel)]="form.correo" name="correo" type="email" required maxlength="180"></label>
+      <label>Código<input [(ngModel)]="form.codigo" name="codigo" maxlength="30"></label>
+      <label>Industria<input [(ngModel)]="form.industria" name="industria" maxlength="100"></label>
+      <label>Responsable<input [(ngModel)]="form.responsable" name="responsable" maxlength="150"></label>
+      <label>Teléfono<input [(ngModel)]="form.telefono" name="telefono" maxlength="30"></label>
+      <label>Inicio de relación<input [(ngModel)]="form.fechaInicioRelacion" name="fechaInicioRelacion" type="date"></label>
+      <label>Tarifa mensual<input [(ngModel)]="form.tarifaMensual" name="tarifaMensual" type="number" min="0" step="0.01"></label>
+      <label>Estado<select [(ngModel)]="form.estado" name="estado"><option value="ACTIVO">Activo</option><option value="INACTIVO">Inactivo</option></select></label>
+      <label class="form-wide">Notas<textarea [(ngModel)]="form.notas" name="notas" maxlength="1000"></textarea></label>
+      <div class="form-actions"><button class="secondary-button" type="button" (click)="editorOpen = false">Cancelar</button><button class="primary-button" [disabled]="saving" type="submit">{{ saving ? 'Guardando...' : 'Guardar' }}</button></div>
+    </form>
+  </div>
+  <div class="table-scroll">
+    <table><thead><tr><th>CLIENTE</th><th>INDUSTRIA</th><th>CONTACTO</th><th>ESTADO</th><th>TARIFA MENSUAL</th><th class="align-right">ACCIONES</th></tr></thead>
+      <tbody>
+        <tr *ngIf="loading"><td colspan="6" class="empty-state">Cargando clientes...</td></tr>
+        <tr *ngIf="!loading && filteredRows.length === 0"><td colspan="6" class="empty-state">No hay clientes para mostrar.</td></tr>
+        <tr *ngFor="let row of filteredRows"><td><div class="person-cell"><span class="metric-icon violet"><span class="material-symbols-outlined">business</span></span><span><b>{{ row.nombre }}</b><small>{{ row.codigo || 'Sin código' }}</small></span></div></td><td>{{ row.industria || '—' }}</td><td>{{ row.correo }}</td><td><span class="status-chip" [class.success-chip]="row.estado === 'ACTIVO'" [class.warning-chip]="row.estado !== 'ACTIVO'">{{ row.estado }}</span></td><td>{{ row.tarifaMensual === null ? '—' : (row.tarifaMensual | currency:'USD':'symbol':'1.0-2') }}</td><td class="align-right"><button class="text-button" type="button" (click)="edit(row)">Editar</button><button class="text-button danger-text" type="button" (click)="remove(row)">Eliminar</button></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>

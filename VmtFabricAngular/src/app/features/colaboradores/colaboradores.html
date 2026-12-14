@@ -1,0 +1,61 @@
+<section class="panel module-panel">
+  <div class="toolbar">
+    <div class="filter-tabs" aria-label="Filtrar por estado">
+      <button class="filter-tab" [class.active]="!statusFilter" (click)="statusFilter = ''" type="button">Todos <b>{{ rows.length }}</b></button>
+      <button class="filter-tab" [class.active]="statusFilter === 'ASIGNADO'" (click)="statusFilter = 'ASIGNADO'" type="button">Asignados</button>
+      <button class="filter-tab" [class.active]="statusFilter === 'EN_BANCA'" (click)="statusFilter = 'EN_BANCA'" type="button">En banca</button>
+      <button class="filter-tab" [class.active]="statusFilter === 'ACTIVO'" (click)="statusFilter = 'ACTIVO'" type="button">Activos</button>
+    </div>
+    <label class="table-search">
+      <span class="material-symbols-outlined">search</span>
+      <input [(ngModel)]="searchTerm" type="search" aria-label="Buscar colaboradores" placeholder="Nombre, código o correo">
+    </label>
+    <button class="primary-button" type="button" (click)="create()"><span class="material-symbols-outlined">add</span>Nuevo colaborador</button>
+  </div>
+
+  <p *ngIf="error" class="error-banner" role="alert">{{ error }}</p>
+
+  <div *ngIf="editorOpen" class="editor-card">
+    <div class="panel-heading">
+      <div><h2>{{ editingId === null ? 'Nuevo colaborador' : 'Editar colaborador' }}</h2><p>Los campos con * son obligatorios.</p></div>
+      <button class="icon-button" type="button" aria-label="Cerrar formulario" (click)="editorOpen = false">×</button>
+    </div>
+    <form class="form-grid" (ngSubmit)="save()">
+      <label>Código empleado *<input [(ngModel)]="form.codigoEmpleado" name="codigoEmpleado" required maxlength="32"></label>
+      <label>Tipo identificación
+        <select [(ngModel)]="form.tipoIdentificacion" name="tipoIdentificacion">
+          <option value="CEDULA">Cédula</option><option value="PASAPORTE">Pasaporte</option><option value="RUC">RUC</option>
+        </select>
+      </label>
+      <label>Número identificación *<input [(ngModel)]="form.numeroIdentificacion" name="numeroIdentificacion" required maxlength="30"></label>
+      <label>Nombres *<input [(ngModel)]="form.nombres" name="nombres" required maxlength="100"></label>
+      <label>Apellidos *<input [(ngModel)]="form.apellidos" name="apellidos" required maxlength="100"></label>
+      <label>Correo corporativo *<input [(ngModel)]="form.correoCorporativo" name="correoCorporativo" type="email" required maxlength="180"></label>
+      <label>Correo personal<input [(ngModel)]="form.correoPersonal" name="correoPersonal" type="email" maxlength="180"></label>
+      <label>Teléfono<input [(ngModel)]="form.telefono" name="telefono" maxlength="30"></label>
+      <label>Estado
+        <select [(ngModel)]="form.estado" name="estado">
+          <option value="EN_BANCA">En banca</option><option value="ACTIVO">Activo</option><option value="ASIGNADO">Asignado</option><option value="DESVINCULADO">Desvinculado</option>
+        </select>
+      </label>
+      <label>Fecha de ingreso<input [(ngModel)]="form.fechaIngreso" name="fechaIngreso" type="date"></label>
+      <label>Observaciones<input [(ngModel)]="form.observaciones" name="observaciones" maxlength="1000"></label>
+      <div class="form-actions"><button class="secondary-button" type="button" (click)="editorOpen = false">Cancelar</button><button class="primary-button" [disabled]="saving" type="submit">{{ saving ? 'Guardando...' : 'Guardar' }}</button></div>
+    </form>
+  </div>
+
+  <div class="table-scroll">
+    <table>
+      <thead><tr><th>COLABORADOR</th><th>CÓDIGO</th><th>ESTADO</th><th>CORREO</th><th>INGRESO</th><th class="align-right">ACCIONES</th></tr></thead>
+      <tbody>
+        <tr *ngIf="loading"><td colspan="6" class="empty-state">Cargando colaboradores...</td></tr>
+        <tr *ngIf="!loading && filteredRows.length === 0"><td colspan="6" class="empty-state">No hay colaboradores para mostrar.</td></tr>
+        <tr *ngFor="let row of filteredRows">
+          <td><div class="person-cell"><span class="avatar small">{{ row.nombres.slice(0, 1) }}{{ row.apellidos.slice(0, 1) }}</span><span><b>{{ row.nombres }} {{ row.apellidos }}</b><small>{{ row.tipoIdentificacion }} · {{ row.numeroIdentificacion }}</small></span></div></td>
+          <td>{{ row.codigoEmpleado }}</td><td><span class="status-chip info-chip">{{ row.estado }}</span></td><td>{{ row.correoCorporativo }}</td><td>{{ row.fechaIngreso || '—' }}</td>
+          <td class="align-right"><button class="text-button" type="button" (click)="edit(row)">Editar</button><button class="text-button danger-text" type="button" (click)="remove(row)">Eliminar</button></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>

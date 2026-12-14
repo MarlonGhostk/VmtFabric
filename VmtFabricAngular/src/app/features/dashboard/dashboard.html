@@ -1,0 +1,26 @@
+<p *ngIf="error" class="error-banner" role="alert">{{ error }}</p>
+<p *ngIf="loading" class="loading-note">Cargando indicadores desde VmtFabric API...</p>
+
+<ng-container *ngIf="!loading">
+  <section class="metrics-grid" aria-label="Indicadores principales">
+    <article class="metric-card"><div class="metric-top"><span>Total colaboradores</span><span class="metric-icon blue"><span class="material-symbols-outlined">group</span></span></div><strong>{{ colaboradores.length }}</strong><small>Registros activos en la API</small></article>
+    <article class="metric-card"><div class="metric-top"><span>Asignados</span><span class="metric-icon cyan"><span class="material-symbols-outlined">work</span></span></div><strong>{{ asignados }}</strong><small>{{ colaboradores.length ? (asignados / colaboradores.length | percent:'1.0-0') : '0%' }} del equipo</small></article>
+    <article class="metric-card"><div class="metric-top"><span>En banca</span><span class="metric-icon amber"><span class="material-symbols-outlined">schedule</span></span></div><strong>{{ enBanca }}</strong><small class="warning">Disponibles para asignar</small></article>
+    <article class="metric-card"><div class="metric-top"><span>Clientes activos</span><span class="metric-icon violet"><span class="material-symbols-outlined">business</span></span></div><strong>{{ clientesActivos }}</strong><small>{{ clientes.length }} clientes registrados</small></article>
+  </section>
+
+  <section class="dashboard-grid">
+    <article class="panel chart-panel"><div class="panel-heading"><div><h2>Colaboradores por cliente</h2><p>Asignaciones activas consultadas en la API</p></div><a class="text-link" routerLink="/clientes">Clientes →</a></div>
+      <div *ngIf="clientChart.length; else noAssignments" class="bar-chart"><div class="chart-y"><span>{{ clientChart[0].count }}</span><span>0</span></div><div class="bars"><div *ngFor="let item of clientChart; let i = index" class="bar-col"><span class="bar-value">{{ item.count }}</span><div class="bar" [class.green-bar]="i === 1" [class.purple-bar]="i > 2" [style.height.%]="item.height"></div><small>{{ item.name }}</small></div></div></div>
+      <ng-template #noAssignments><p class="empty-state">No hay asignaciones activas para graficar.</p></ng-template>
+    </article>
+    <article class="panel satisfaction-panel"><div class="panel-heading"><div><h2>Evaluaciones</h2><p>Resultados registrados</p></div><a class="text-link" routerLink="/evaluaciones">Ver todas →</a></div><div class="summary-number">{{ evaluaciones.length }}</div><p class="muted">evaluaciones en el sistema</p><div class="gauge-legend"><span>Promedio de calificación</span><b>{{ promedioEvaluacion | number:'1.0-1' }}%</b></div></article>
+  </section>
+
+  <section class="panel activity-panel"><div class="panel-heading"><div><h2>Actividad reciente</h2><p>Eventos de auditoría de la organización</p></div><a class="text-link" routerLink="/reportes">Ver todos <span class="material-symbols-outlined">arrow_forward</span></a></div>
+    <div class="activity-list">
+      <div *ngFor="let event of actividad" class="activity-item"><span class="activity-icon blue"><span class="material-symbols-outlined">history</span></span><div><strong>{{ event.accion }} · {{ event.entidad }}{{ event.entidadId ? ' #' + event.entidadId : '' }}</strong><small>{{ event.creadoEn | date:'medium' }}<span *ngIf="event.motivo"> · {{ event.motivo }}</span></small></div><span class="material-symbols-outlined activity-arrow">chevron_right</span></div>
+      <p *ngIf="actividad.length === 0" class="empty-state">No hay actividad de auditoría disponible.</p>
+    </div>
+  </section>
+</ng-container>

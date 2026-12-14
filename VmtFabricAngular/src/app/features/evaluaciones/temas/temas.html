@@ -1,0 +1,22 @@
+<section class="panel module-panel">
+  <div class="toolbar"><a class="text-link" routerLink="/evaluaciones">← Volver a evaluaciones</a><button class="primary-button" type="button" (click)="create()"><span class="material-symbols-outlined">add</span>Nuevo tema</button></div>
+  <p *ngIf="error" class="error-banner" role="alert">{{ error }}</p>
+  <div *ngIf="editorOpen" class="editor-card">
+    <div class="panel-heading"><div><h2>{{ editingId === null ? 'Nuevo tema' : 'Editar tema' }}</h2><p>Registra las preguntas correctas y el total por tema.</p></div><button class="icon-button" type="button" aria-label="Cerrar formulario" (click)="editorOpen = false">×</button></div>
+    <form class="form-grid" (ngSubmit)="save()">
+      <label>Tema *<input [(ngModel)]="form.tema" name="tema" required maxlength="120"></label>
+      <label>Respuestas correctas<input [(ngModel)]="form.respuestasCorrectas" name="respuestasCorrectas" type="number" min="0" required></label>
+      <label>Total de preguntas<input [(ngModel)]="form.totalPreguntas" name="totalPreguntas" type="number" min="1" required></label>
+      <label>Orden<input [(ngModel)]="form.orden" name="orden" type="number" min="0"></label>
+      <label class="form-wide">Comentario<textarea [(ngModel)]="form.comentario" name="comentario"></textarea></label>
+      <div class="form-actions"><button class="secondary-button" type="button" (click)="editorOpen = false">Cancelar</button><button class="primary-button" [disabled]="saving" type="submit">{{ saving ? 'Guardando...' : 'Guardar' }}</button></div>
+    </form>
+  </div>
+  <div class="table-scroll"><table><thead><tr><th>ORDEN</th><th>TEMA</th><th>RESULTADO</th><th>COMENTARIO</th><th class="align-right">ACCIONES</th></tr></thead>
+    <tbody>
+      <tr *ngIf="loading"><td colspan="5" class="empty-state">Cargando temas...</td></tr>
+      <tr *ngIf="!loading && rows.length === 0"><td colspan="5" class="empty-state">Esta evaluación aún no tiene temas.</td></tr>
+      <tr *ngFor="let row of rows"><td>{{ row.orden }}</td><td>{{ row.tema }}</td><td>{{ row.respuestasCorrectas }} / {{ row.totalPreguntas }}</td><td>{{ row.comentario || '—' }}</td><td class="align-right"><button class="text-button" type="button" (click)="edit(row)">Editar</button><button class="text-button danger-text" type="button" (click)="remove(row)">Eliminar</button></td></tr>
+    </tbody>
+  </table></div>
+</section>

@@ -1,0 +1,26 @@
+<p *ngIf="error" class="error-banner" role="alert">{{ error }}</p>
+<p *ngIf="loading" class="loading-note">Calculando indicadores...</p>
+<ng-container *ngIf="!loading">
+  <section class="metrics-grid">
+    <article class="metric-card"><div class="metric-top"><span>Colaboradores resumidos</span><span class="metric-icon blue"><span class="material-symbols-outlined">group</span></span></div><strong>{{ resumen.length }}</strong><small>Vista consolidada del API</small></article>
+    <article class="metric-card"><div class="metric-top"><span>Con asignación</span><span class="metric-icon cyan"><span class="material-symbols-outlined">work</span></span></div><strong>{{ asignados }}</strong><small>{{ clientesConAsignacion }} clientes activos</small></article>
+    <article class="metric-card"><div class="metric-top"><span>En banca</span><span class="metric-icon amber"><span class="material-symbols-outlined">schedule</span></span></div><strong>{{ enBanca }}</strong><small>Disponibles para asignar</small></article>
+    <article class="metric-card"><div class="metric-top"><span>Contratos por vencer</span><span class="metric-icon violet"><span class="material-symbols-outlined">event</span></span></div><strong>{{ proximosVencimientos }}</strong><small>Dentro de los próximos 30 días</small></article>
+  </section>
+  <section class="dashboard-grid">
+    <article class="panel"><div class="panel-heading"><div><h2>Distribución por estado</h2><p>Basado en la vista de resumen</p></div></div>
+      <div class="analysis-list">
+        <div><span>Asignados</span><strong>{{ asignados }}</strong><div class="progress-track"><span [style.width.%]="resumen.length ? asignados / resumen.length * 100 : 0"></span></div></div>
+        <div><span>En banca</span><strong>{{ enBanca }}</strong><div class="progress-track amber-progress"><span [style.width.%]="resumen.length ? enBanca / resumen.length * 100 : 0"></span></div></div>
+        <div><span>Otros estados</span><strong>{{ resumen.length - asignados - enBanca }}</strong><div class="progress-track"><span [style.width.%]="resumen.length ? (resumen.length - asignados - enBanca) / resumen.length * 100 : 0"></span></div></div>
+      </div>
+    </article>
+    <article class="panel"><div class="panel-heading"><div><h2>Calificación promedio</h2><p>Evaluaciones registradas</p></div></div><div class="summary-number">{{ promedioEvaluacion | number:'1.0-1' }}%</div><p class="muted">{{ evaluaciones.length }} evaluaciones disponibles</p></article>
+  </section>
+  <section class="panel table-card"><div class="panel-heading"><div><h2>Contratos próximos a vencer</h2><p>Filtrados desde colaborador/resumen</p></div></div>
+    <div class="table-scroll"><table><thead><tr><th>COLABORADOR</th><th>CLIENTE</th><th>CARGO</th><th>FIN CONTRATO</th><th>DÍAS RESTANTES</th></tr></thead><tbody>
+      <tr *ngFor="let row of resumen"><ng-container *ngIf="row.diasParaVencer !== null && row.diasParaVencer >= 0 && row.diasParaVencer <= 30"><td>{{ row.nombreCompleto }}</td><td>{{ row.clienteActual || '—' }}</td><td>{{ row.cargoActual || '—' }}</td><td>{{ row.fechaFinContrato || '—' }}</td><td><span class="status-chip warning-chip">{{ row.diasParaVencer }}</span></td></ng-container></tr>
+      <tr *ngIf="proximosVencimientos === 0"><td colspan="5" class="empty-state">No hay contratos próximos a vencer.</td></tr>
+    </tbody></table></div>
+  </section>
+</ng-container>

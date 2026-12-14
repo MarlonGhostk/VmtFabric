@@ -1,0 +1,60 @@
+<div class="app-shell">
+  <a class="skip-link" href="#main-content">Saltar al contenido principal</a>
+
+  <header class="topbar">
+    <div class="brand-wrap">
+      <button class="icon-button menu-button" type="button" aria-label="Abrir menú" (click)="toggleMenu()">
+        <span class="material-symbols-outlined">menu</span>
+      </button>
+      <a class="brand" routerLink="/dashboard" aria-label="VmtFabric, ir al dashboard">
+        <span class="brand-mark">V</span><span><b>Vmt</b>Fabric</span>
+      </a>
+    </div>
+
+    <form class="global-search" (submit)="$event.preventDefault(); search()">
+      <span class="material-symbols-outlined" aria-hidden="true">search</span>
+      <input [(ngModel)]="searchTerm" name="globalSearch" type="search" aria-label="Buscar colaboradores" placeholder="Buscar colaboradores...">
+    </form>
+
+    <div class="top-actions">
+      <button class="icon-button" type="button" aria-label="Cambiar tema" (click)="toggleTheme()">
+        <span class="material-symbols-outlined">{{ lightMode ? 'dark_mode' : 'light_mode' }}</span>
+      </button>
+      <a class="icon-button notification-button" routerLink="/reportes" aria-label="Ver actividad y auditoría">
+        <span class="material-symbols-outlined">notifications</span>
+      </a>
+      <div class="profile-button" aria-label="Aplicación VmtFabric">
+        <span class="avatar">VF</span><span class="profile-copy"><b>VmtFabric</b><small>Gestión operativa</small></span>
+      </div>
+    </div>
+  </header>
+
+  <aside class="mobile-nav" [class.open]="mobileOpen">
+    <div class="mobile-nav-heading">
+      <span>Navegación</span>
+      <button class="icon-button" type="button" aria-label="Cerrar menú" (click)="toggleMenu()">
+        <span class="material-symbols-outlined">close</span>
+      </button>
+    </div>
+    <a *ngFor="let item of navItems" [routerLink]="item.route" routerLinkActive="active" class="nav-link" (click)="mobileOpen = false">
+      <span class="material-symbols-outlined">{{ item.icon }}</span><span>{{ item.label }}</span>
+    </a>
+  </aside>
+
+  <main id="main-content" class="workspace" [class.dashboard-view]="currentPath === '/dashboard'">
+    <div class="page-heading">
+      <div>
+        <span class="eyebrow">VMTFABRIC / OPERACIONES</span>
+        <h1>{{ pageTitle }}</h1>
+        <p>{{ pageSubtitle }}</p>
+      </div>
+    </div>
+    <router-outlet></router-outlet>
+  </main>
+
+  <nav class="bottom-dock" aria-label="Navegación principal">
+    <a *ngFor="let item of navItems" [routerLink]="item.route" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
+      <span class="material-symbols-outlined">{{ item.icon }}</span><span>{{ item.label }}</span>
+    </a>
+  </nav>
+</div>

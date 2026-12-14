@@ -1,0 +1,18 @@
+<section class="panel module-panel">
+  <div class="toolbar">
+    <p class="muted">Bitácora de auditoría de solo lectura.</p>
+    <form class="inline-search" (submit)="$event.preventDefault(); filtrar()">
+      <input [(ngModel)]="entidad" name="entidad" placeholder="Filtrar por entidad">
+      <button class="secondary-button" type="submit">Filtrar</button>
+    </form>
+  </div>
+  <p *ngIf="error" class="error-banner" role="alert">{{ error }}</p>
+  <div class="table-scroll"><table><thead><tr><th>FECHA</th><th>ENTIDAD</th><th>ID</th><th>ACCIÓN</th><th>MOTIVO</th><th>USUARIO</th></tr></thead>
+    <tbody>
+      <tr *ngIf="loading"><td colspan="6" class="empty-state">Cargando auditoría...</td></tr>
+      <tr *ngIf="!loading && rows.length === 0"><td colspan="6" class="empty-state">No hay eventos que coincidan con el filtro.</td></tr>
+      <tr *ngFor="let row of rows"><td>{{ row.creadoEn | date:'medium' }}</td><td>{{ row.entidad }}</td><td>{{ row.entidadId ?? '—' }}</td><td><span class="status-chip info-chip">{{ row.accion }}</span></td><td>{{ row.motivo || '—' }}</td><td>{{ row.usuarioId ?? 'Sistema' }}</td></tr>
+    </tbody>
+  </table></div>
+  <p class="muted table-footer">Mostrando hasta {{ take }} eventos.</p>
+</section>

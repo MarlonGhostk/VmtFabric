@@ -1,0 +1,18 @@
+<section class="panel module-panel">
+  <div class="toolbar"><p class="muted">Tecnologías usadas en el equipo, asignaciones y perfiles.</p><button class="primary-button" type="button" (click)="create()"><span class="material-symbols-outlined">add</span>Nueva tecnología</button></div>
+  <p *ngIf="error" class="error-banner" role="alert">{{ error }}</p>
+  <div *ngIf="editorOpen" class="editor-card">
+    <div class="panel-heading"><div><h2>{{ editingId === null ? 'Nueva tecnología' : 'Editar tecnología' }}</h2><p>Define el nombre y la categoría del catálogo.</p></div><button class="icon-button" type="button" aria-label="Cerrar formulario" (click)="editorOpen = false">×</button></div>
+    <form class="form-grid" (ngSubmit)="save()">
+      <label>Nombre *<input [(ngModel)]="form.nombre" name="nombre" required maxlength="100"></label>
+      <label>Categoría<input [(ngModel)]="form.categoria" name="categoria" maxlength="80"></label>
+      <label>Estado<select [(ngModel)]="form.activa" name="activa"><option [ngValue]="true">Activa</option><option [ngValue]="false">Inactiva</option></select></label>
+      <div class="form-actions"><button class="secondary-button" type="button" (click)="editorOpen = false">Cancelar</button><button class="primary-button" [disabled]="saving" type="submit">{{ saving ? 'Guardando...' : 'Guardar' }}</button></div>
+    </form>
+  </div>
+  <div class="technology-grid">
+    <article *ngFor="let row of rows" class="technology-card"><span class="metric-icon blue"><span class="material-symbols-outlined">code</span></span><div class="technology-info"><h2>{{ row.nombre }}</h2><p>{{ row.categoria || 'Sin categoría' }}</p></div><span class="status-chip" [class.success-chip]="row.activa" [class.warning-chip]="!row.activa">{{ row.activa ? 'Activa' : 'Inactiva' }}</span><div class="technology-actions"><button class="text-button" type="button" (click)="edit(row)">Editar</button><button class="text-button danger-text" type="button" (click)="remove(row)">Eliminar</button></div></article>
+    <p *ngIf="loading" class="empty-state">Cargando tecnologías...</p>
+    <p *ngIf="!loading && rows.length === 0" class="empty-state">No hay tecnologías registradas.</p>
+  </div>
+</section>

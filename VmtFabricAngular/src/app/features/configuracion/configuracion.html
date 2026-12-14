@@ -1,0 +1,14 @@
+<p *ngIf="error" class="error-banner" role="alert">{{ error }}</p>
+<p *ngIf="loading" class="loading-note">Cargando catálogos...</p>
+<ng-container *ngIf="!loading">
+  <section class="metrics-grid catalog-metrics">
+    <article class="metric-card"><div class="metric-top"><span>Roles</span><span class="metric-icon blue"><span class="material-symbols-outlined">admin_panel_settings</span></span></div><strong>{{ roles.length }}</strong><small>Roles configurados</small></article>
+    <article class="metric-card"><div class="metric-top"><span>Permisos</span><span class="metric-icon violet"><span class="material-symbols-outlined">verified_user</span></span></div><strong>{{ permisos.length }}</strong><small>Permisos disponibles</small></article>
+    <article class="metric-card"><div class="metric-top"><span>Cargos</span><span class="metric-icon cyan"><span class="material-symbols-outlined">work</span></span></div><strong>{{ cargos.length }}</strong><small>Cargos del catálogo</small></article>
+  </section>
+  <section class="dashboard-grid catalog-grid">
+    <article class="panel"><div class="panel-heading"><div><h2>Roles</h2><p>Roles de acceso configurados</p></div></div><div class="catalog-list"><div *ngFor="let row of roles"><span><b>{{ row.nombre }}</b><small>{{ row.codigo }}</small></span><span class="status-chip info-chip">{{ row.descripcion || 'Sin descripción' }}</span></div><p *ngIf="roles.length === 0" class="empty-state">No hay roles disponibles.</p></div></article>
+    <article class="panel"><div class="panel-heading"><div><h2>Cargos</h2><p>Perfiles de puesto disponibles</p></div></div><div class="catalog-list"><div *ngFor="let row of cargos"><span><b>{{ row.nombre }}</b><small>{{ row.codigo }}</small></span><span class="status-chip" [class.success-chip]="row.activo" [class.warning-chip]="!row.activo">{{ row.activo ? 'Activo' : 'Inactivo' }}</span></div><p *ngIf="cargos.length === 0" class="empty-state">No hay cargos disponibles.</p></div></article>
+  </section>
+  <section class="panel table-card"><div class="panel-heading"><div><h2>Permisos</h2><p>Capacidades agrupadas por módulo</p></div></div><div class="table-scroll"><table><thead><tr><th>CÓDIGO</th><th>NOMBRE</th><th>MÓDULO</th></tr></thead><tbody><tr *ngFor="let row of permisos"><td>{{ row.codigo }}</td><td>{{ row.nombre }}</td><td>{{ row.modulo }}</td></tr><tr *ngIf="permisos.length === 0"><td colspan="3" class="empty-state">No hay permisos disponibles.</td></tr></tbody></table></div></section>
+</ng-container>

@@ -1,0 +1,23 @@
+<section class="panel module-panel">
+  <div class="toolbar"><p class="muted">Las contraseñas se envían únicamente al crear o cambiar una cuenta; la API nunca devuelve la clave.</p><button class="primary-button" type="button" (click)="create()"><span class="material-symbols-outlined">add</span>Nuevo usuario</button></div>
+  <p *ngIf="error" class="error-banner" role="alert">{{ error }}</p>
+  <div *ngIf="editorOpen" class="editor-card">
+    <div class="panel-heading"><div><h2>{{ editingId === null ? 'Nuevo usuario' : 'Editar usuario' }}</h2><p>Al editar, deja la clave vacía para conservar la actual.</p></div><button class="icon-button" type="button" aria-label="Cerrar formulario" (click)="editorOpen = false">×</button></div>
+    <form class="form-grid" (ngSubmit)="save()">
+      <label>Nombre visible *<input [(ngModel)]="form.nombreVisible" name="nombreVisible" required maxlength="120"></label>
+      <label>Correo *<input [(ngModel)]="form.correo" name="correo" type="email" required maxlength="180"></label>
+      <label>Rol *<select [(ngModel)]="form.rolId" name="rolId" required><option [ngValue]="0" disabled>Selecciona un rol</option><option *ngFor="let role of roles" [ngValue]="role.rolId">{{ role.nombre }}</option></select></label>
+      <label>Colaborador ID<input [(ngModel)]="form.colaboradorId" name="colaboradorId" type="number" min="1"></label>
+      <label>Estado<select [(ngModel)]="form.estado" name="estado"><option value="ACTIVO">Activo</option><option value="INACTIVO">Inactivo</option></select></label>
+      <label>Clave <input [(ngModel)]="form.clave" name="clave" type="password" minlength="8" [required]="editingId === null" autocomplete="new-password"></label>
+      <div class="form-actions"><button class="secondary-button" type="button" (click)="editorOpen = false">Cancelar</button><button class="primary-button" [disabled]="saving" type="submit">{{ saving ? 'Guardando...' : 'Guardar' }}</button></div>
+    </form>
+  </div>
+  <div class="table-scroll"><table><thead><tr><th>USUARIO</th><th>CORREO</th><th>ROL</th><th>ESTADO</th><th>CLAVE</th><th>ÚLTIMO ACCESO</th><th class="align-right">ACCIONES</th></tr></thead>
+    <tbody>
+      <tr *ngIf="loading"><td colspan="7" class="empty-state">Cargando usuarios...</td></tr>
+      <tr *ngIf="!loading && rows.length === 0"><td colspan="7" class="empty-state">No hay usuarios registrados.</td></tr>
+      <tr *ngFor="let row of rows"><td><b>{{ row.nombreVisible }}</b></td><td>{{ row.correo }}</td><td>{{ nombreRol(row.rolId) }}</td><td><span class="status-chip" [class.success-chip]="row.estado === 'ACTIVO'" [class.warning-chip]="row.estado !== 'ACTIVO'">{{ row.estado }}</span></td><td>{{ row.tieneClave ? 'Configurada' : 'Pendiente' }}</td><td>{{ row.ultimoAccesoEn ? (row.ultimoAccesoEn | date:'medium') : 'Nunca' }}</td><td class="align-right"><button class="text-button" type="button" (click)="edit(row)">Editar</button><button class="text-button danger-text" type="button" (click)="remove(row)">Eliminar</button></td></tr>
+    </tbody>
+  </table></div>
+</section>

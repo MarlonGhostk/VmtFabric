@@ -1,0 +1,26 @@
+<section class="panel module-panel">
+  <div class="toolbar"><p class="muted">Planes activos y archivados del equipo.</p><button class="primary-button" type="button" (click)="create()"><span class="material-symbols-outlined">add</span>Nuevo plan</button></div>
+  <p *ngIf="error" class="error-banner" role="alert">{{ error }}</p>
+  <div *ngIf="editorOpen" class="editor-card">
+    <div class="panel-heading"><div><h2>{{ editingId === null ? 'Nuevo plan de carrera' : 'Editar plan de carrera' }}</h2><p>El avance puede calcularse a partir de sus hitos.</p></div><button class="icon-button" type="button" aria-label="Cerrar formulario" (click)="editorOpen = false">×</button></div>
+    <form class="form-grid" (ngSubmit)="save()">
+      <label>Colaborador *<select [(ngModel)]="form.colaboradorId" name="colaboradorId" required><option [ngValue]="0" disabled>Selecciona un colaborador</option><option *ngFor="let row of colaboradores" [ngValue]="row.colaboradorId">{{ row.nombres }} {{ row.apellidos }}</option></select></label>
+      <label>Cargo objetivo<select [(ngModel)]="form.cargoObjetivoId" name="cargoObjetivoId"><option [ngValue]="null">Sin definir</option><option *ngFor="let row of cargos" [ngValue]="row.cargoId">{{ row.nombre }}</option></select></label>
+      <label>Modo avance<select [(ngModel)]="form.modoAvance" name="modoAvance"><option value="MANUAL">Manual</option><option value="AUTOMATICO">Automático</option></select></label>
+      <label>Avance (%)<input [(ngModel)]="form.porcentajeAvance" name="porcentajeAvance" type="number" min="0" max="100"></label>
+      <label>Próximo objetivo *<input [(ngModel)]="form.proximoObjetivo" name="proximoObjetivo" required maxlength="250"></label>
+      <label>Fecha objetivo<input [(ngModel)]="form.fechaObjetivo" name="fechaObjetivo" type="date"></label>
+      <label>Fecha asignación<input [(ngModel)]="form.fechaAsignacion" name="fechaAsignacion" type="date"></label>
+      <label>URL del plan<input [(ngModel)]="form.urlPlanHabilidades" name="urlPlanHabilidades" type="url" maxlength="500"></label>
+      <label>Estado<select [(ngModel)]="form.estado" name="estado"><option value="ACTIVO">Activo</option><option value="COMPLETADO">Completado</option><option value="ARCHIVADO">Archivado</option></select></label>
+      <div class="form-actions"><button class="secondary-button" type="button" (click)="editorOpen = false">Cancelar</button><button class="primary-button" [disabled]="saving" type="submit">{{ saving ? 'Guardando...' : 'Guardar' }}</button></div>
+    </form>
+  </div>
+  <div class="table-scroll"><table><thead><tr><th>COLABORADOR</th><th>OBJETIVO</th><th>AVANCE</th><th>FECHA OBJETIVO</th><th>ESTADO</th><th>HITOS</th><th class="align-right">ACCIONES</th></tr></thead>
+    <tbody>
+      <tr *ngIf="loading"><td colspan="7" class="empty-state">Cargando planes...</td></tr>
+      <tr *ngIf="!loading && rows.length === 0"><td colspan="7" class="empty-state">No hay planes de carrera registrados.</td></tr>
+      <tr *ngFor="let row of rows"><td>{{ nombreColaborador(row.colaboradorId) }}</td><td>{{ row.proximoObjetivo }}</td><td><div class="progress-track"><span [style.width.%]="row.porcentajeAvance"></span></div>{{ row.porcentajeAvance }}%</td><td>{{ row.fechaObjetivo || '—' }}</td><td><span class="status-chip info-chip">{{ row.estado }}</span></td><td><a class="text-button" [routerLink]="['/plan-de-carrera', row.planCarreraId, 'hitos']">Ver hitos</a></td><td class="align-right"><button class="text-button" type="button" (click)="edit(row)">Editar</button><button class="text-button danger-text" type="button" (click)="remove(row)">Eliminar</button></td></tr>
+    </tbody>
+  </table></div>
+</section>

@@ -1,0 +1,23 @@
+# .NET build artifacts
+**/bin/
+**/obj/
+**/TestResults/
+.vs/
+*.user
+*.suo
+
+# Angular dependencies and build output
+**/node_modules/
+**/dist/
+**/.angular/
+**/coverage/
+
+# Local environment and secrets
+**/.env
+**/.env.*
+!**/.env.example
+**/appsettings.Local.json
+
+# OS/editor files
+.DS_Store
+Thumbs.db

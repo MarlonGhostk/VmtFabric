@@ -1,0 +1,197 @@
+@base = http://localhost:5080
+
+### ============================================================
+### 0. Comprobar conexión a SQL Server
+### ============================================================
+GET {{base}}/health
+
+### ============================================================
+### 1. Catálogos (ejecutar en este orden: cada uno depende del anterior)
+### ============================================================
+### Rol
+POST {{base}}/api/rol
+Content-Type: application/json
+
+{ "codigo": "ADMIN", "nombre": "Administrador", "descripcion": "Acceso total" }
+
+### Permiso
+POST {{base}}/api/permiso
+Content-Type: application/json
+
+{ "codigo": "COLABORADOR_LEER", "nombre": "Ver colaboradores", "modulo": "colaboradores" }
+
+### Rol <-> Permiso (tabla intermedia, clave compuesta)
+POST {{base}}/api/rol_permiso
+Content-Type: application/json
+
+{ "rolId": 1, "permisoId": 1 }
+
+### Cargo
+POST {{base}}/api/cargo
+Content-Type: application/json
+
+{ "codigo": "DEV-BE", "nombre": "Desarrollador Backend", "descripcion": "APIs y bases de datos" }
+
+### Cliente
+POST {{base}}/api/cliente
+Content-Type: application/json
+X-Correlation-Id: PRUEBA-001
+
+{
+  "codigo": "CLI-001",
+  "nombre": "Acme S.A.",
+  "industria": "Retail",
+  "responsable": "María López",
+  "correo": "contacto@acme.com",
+  "tarifaMensual": 4500.00
+}
+
+### Tecnología
+POST {{base}}/api/tecnologia
+Content-Type: application/json
+
+{ "nombre": "Angular", "categoria": "Frontend" }
+
+### ============================================================
+### 2. Colaboradores y usuarios
+### ============================================================
+### Colaborador (estado EN_BANCA y tipo CEDULA por defecto)
+POST {{base}}/api/colaborador
+Content-Type: application/json
+
+{
+  "codigoEmpleado": "EMP-001",
+  "numeroIdentificacion": "0912345678",
+  "nombres": "Ana",
+  "apellidos": "Torres",
+  "correoCorporativo": "ana.torres@empresa.com",
+  "fechaIngreso": "2026-12-01"
+}
+
+### Usuario (la clave se guarda con hash; la respuesta nunca la devuelve)
+POST {{base}}/api/usuario
+Content-Type: application/json
+
+{ "rolId": 1, "colaboradorId": 1, "nombreVisible": "Ana Torres", "correo": "ana.torres@empresa.com", "clave": "Cambiar123!" }
+
+### Tecnología del colaborador (nivel 1-5)
+POST {{base}}/api/colaborador_tecnologia
+Content-Type: application/json
+
+{ "colaboradorId": 1, "tecnologiaId": 1, "nivel": 4, "fuente": "Evaluación técnica" }
+
+### ============================================================
+### 3. Asignación (el trigger valida cliente/cargo activos y solapamientos)
+### ============================================================
+POST {{base}}/api/asignacion
+Content-Type: application/json
+
+{
+  "colaboradorId": 1,
+  "clienteId": 1,
+  "cargoId": 1,
+  "nivelSeniority": "Semi Senior",
+  "tarifaMensualAsignada": 3200,
+  "fechaIngreso": "2026-12-15",
+  "fechaFinContrato": "2027-12-15",
+  "funcionesInicio": "Desarrollo de APIs REST"
+}
+
+### Tecnologías de la asignación
+POST {{base}}/api/asignacion_tecnologia
+Content-Type: application/json
+
+{ "asignacionId": 1, "tecnologiaId": 1, "orden": 1 }
+
+### ============================================================
+### 4. Plan de carrera (cabecera) e hitos (detalle)
+### ============================================================
+POST {{base}}/api/plan_carrera
+Content-Type: application/json
+
+{ "colaboradorId": 1, "cargoObjetivoId": 1, "proximoObjetivo": "Certificación Azure AZ-204", "fechaObjetivo": "2027-06-30" }
+
+###
+POST {{base}}/api/plan_carrera_hito
+Content-Type: application/json
+
+{ "planCarreraId": 1, "tipoHito": "CERTIFICACION", "titulo": "Aprobar AZ-204", "orden": 1 }
+
+### El avance del plan se recalcula solo (trigger) al cambiar los hitos
+GET {{base}}/api/plan_carrera/1
+
+### ============================================================
+### 5. Evaluación (cabecera) y temas (detalle)
+### ============================================================
+POST {{base}}/api/evaluacion
+Content-Type: application/json
+
+{
+  "codigoEvaluacion": "EV-2026-001",
+  "colaboradorId": 1,
+  "nombreEvaluador": "Carlos Ruiz",
+  "nombrePrueba": "Prueba técnica .NET",
+  "fechaEvaluacion": "2026-12-10",
+  "duracionMinutos": 90,
+  "calificacion": 87.5
+}
+
+###
+POST {{base}}/api/evaluacion_tema
+Content-Type: application/json
+
+{ "evaluacionId": 1, "tema": "Entity Framework Core", "respuestasCorrectas": 8, "totalPreguntas": 10 }
+
+### ============================================================
+### 6. Consultas
+### ============================================================
+### Resumen (vista v_colaborador_resumen): cliente, cargo y plan actuales
+GET {{base}}/api/colaborador/resumen
+
+###
+GET {{base}}/api/colaborador/resumen?estado=ASIGNADO
+
+### Filtros por query string
+GET {{base}}/api/asignacion?colaboradorId=1&estado=ACTIVA
+
+###
+GET {{base}}/api/evaluacion_tema?evaluacionId=1
+
+### Bitácora de auditoría (solo lectura)
+GET {{base}}/api/auditoria_evento?entidad=colaborador&take=20
+
+### ============================================================
+### 7. Actualizar y eliminar (el borrado es lógico si la tabla tiene eliminado_en)
+### ============================================================
+PUT {{base}}/api/cliente/1
+Content-Type: application/json
+
+{ "codigo": "CLI-001", "nombre": "Acme S.A.", "correo": "ventas@acme.com", "estado": "ACTIVO" }
+
+###
+DELETE {{base}}/api/colaborador_tecnologia/1/1
+
+### ============================================================
+### 8. Errores esperados (así los verá Angular)
+### ============================================================
+### 400 validación automática (correo inválido, nombre vacío)
+POST {{base}}/api/cliente
+Content-Type: application/json
+
+{ "nombre": "", "correo": "no-es-correo" }
+
+### 409 valor duplicado (repetir el POST de Cliente de la sección 1)
+POST {{base}}/api/cliente
+Content-Type: application/json
+
+{ "codigo": "CLI-999", "nombre": "Acme S.A.", "correo": "otro@acme.com" }
+
+### 409 clave foránea (cliente inexistente)
+POST {{base}}/api/asignacion
+Content-Type: application/json
+
+{ "colaboradorId": 1, "clienteId": 999, "cargoId": 1, "nivelSeniority": "Senior", "fechaIngreso": "2027-01-01" }
+
+### 400 regla del trigger (asignar a un colaborador desvinculado, cliente inactivo, etc.)
+### 404 no existe
+GET {{base}}/api/cliente/99999

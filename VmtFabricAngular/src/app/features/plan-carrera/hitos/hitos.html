@@ -1,0 +1,25 @@
+<section class="panel module-panel">
+  <div class="toolbar"><a class="text-link" routerLink="/plan-de-carrera">← Volver a planes</a><button class="primary-button" type="button" (click)="create()"><span class="material-symbols-outlined">add</span>Nuevo hito</button></div>
+  <p *ngIf="error" class="error-banner" role="alert">{{ error }}</p>
+  <div *ngIf="editorOpen" class="editor-card">
+    <div class="panel-heading"><div><h2>{{ editingId === null ? 'Nuevo hito' : 'Editar hito' }}</h2><p>El avance de los hitos actualiza el plan automáticamente cuando corresponde.</p></div><button class="icon-button" type="button" aria-label="Cerrar formulario" (click)="editorOpen = false">×</button></div>
+    <form class="form-grid" (ngSubmit)="save()">
+      <label>Título *<input [(ngModel)]="form.titulo" name="titulo" required maxlength="200"></label>
+      <label>Tipo<select [(ngModel)]="form.tipoHito" name="tipoHito"><option value="OBJETIVO">Objetivo</option><option value="CURSO">Curso</option><option value="CERTIFICACION">Certificación</option><option value="PROMOCION">Promoción</option><option value="OTRO">Otro</option></select></label>
+      <label>Estado<select [(ngModel)]="form.estado" name="estado"><option value="PENDIENTE">Pendiente</option><option value="EN_PROGRESO">En progreso</option><option value="COMPLETADO">Completado</option><option value="CANCELADO">Cancelado</option></select></label>
+      <label>Avance (%)<input [(ngModel)]="form.porcentajeAvance" name="porcentajeAvance" type="number" min="0" max="100"></label>
+      <label>Fecha objetivo<input [(ngModel)]="form.fechaObjetivo" name="fechaObjetivo" type="date"></label>
+      <label>Fecha completado<input [(ngModel)]="form.fechaCompletado" name="fechaCompletado" type="date"></label>
+      <label>Orden<input [(ngModel)]="form.orden" name="orden" type="number" min="0"></label>
+      <label class="form-wide">Descripción<textarea [(ngModel)]="form.descripcion" name="descripcion"></textarea></label>
+      <div class="form-actions"><button class="secondary-button" type="button" (click)="editorOpen = false">Cancelar</button><button class="primary-button" [disabled]="saving" type="submit">{{ saving ? 'Guardando...' : 'Guardar' }}</button></div>
+    </form>
+  </div>
+  <div class="table-scroll"><table><thead><tr><th>ORDEN</th><th>HITO</th><th>TIPO</th><th>AVANCE</th><th>FECHA OBJETIVO</th><th>ESTADO</th><th class="align-right">ACCIONES</th></tr></thead>
+    <tbody>
+      <tr *ngIf="loading"><td colspan="7" class="empty-state">Cargando hitos...</td></tr>
+      <tr *ngIf="!loading && rows.length === 0"><td colspan="7" class="empty-state">Este plan aún no tiene hitos.</td></tr>
+      <tr *ngFor="let row of rows"><td>{{ row.orden }}</td><td><b>{{ row.titulo }}</b><small class="cell-subtitle">{{ row.descripcion }}</small></td><td>{{ row.tipoHito }}</td><td>{{ row.porcentajeAvance }}%</td><td>{{ row.fechaObjetivo || '—' }}</td><td><span class="status-chip info-chip">{{ row.estado }}</span></td><td class="align-right"><button class="text-button" type="button" (click)="edit(row)">Editar</button><button class="text-button danger-text" type="button" (click)="remove(row)">Eliminar</button></td></tr>
+    </tbody>
+  </table></div>
+</section>
