@@ -1,4 +1,6 @@
-# VmtFabricApi (.NET 10)
+# VmtFabric
+
+## VmtFabric API (.NET 10)
 
 Web API ASP.NET Core 10 + Entity Framework Core 10 sobre la base de datos SQL Server **VmtFabric**, pensada para
 ser consumida por una app Angular. El DDL (`VmtFabricApi/Database/VmtFabric_DDL.sql`) sigue siendo la fuente de
@@ -19,7 +21,7 @@ VmtFabric/
 │  ├─ Services/                   ClaveHasher (PBKDF2)
 │  ├─ Database/                   VmtFabric_DDL.sql
 │  ├─ Program.cs · appsettings.json · VmtFabricApi.http
-└─ angular/                       Modelos TypeScript y servicios HttpClient listos para copiar
+└─ VmtFabricAngular/              Aplicación Angular 22 con componentes y conexión a la API
 ```
 
 ## Puesta en marcha
@@ -68,8 +70,16 @@ Cada tabla expone `GET api/<tabla>`, `GET api/<tabla>/{id}`, `POST`, `PUT api/<t
 
 ## Angular
 
-Copia la carpeta `angular/` dentro de tu proyecto (por ejemplo `src/app/api/`), añade `provideHttpClient()` en
-`app.config.ts` y ajusta `API_URL` en `api.config.ts`. Mira `ejemplo-uso.ts`.
+La aplicación Angular está en `VmtFabricAngular/`. Para ejecutarla:
+
+```bash
+cd VmtFabricAngular
+npm install
+npm start
+```
+
+La interfaz queda en `http://localhost:4200` y consume la API en `http://localhost:5080/api`.
+Inicia primero SQL Server y `VmtFabricApi` siguiendo los pasos anteriores.
 
 ## Cambios respecto a la versión .NET 8
 

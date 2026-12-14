@@ -6,6 +6,15 @@
 *.user
 *.suo
 
+# GitHub bootstrap ignore rules
+bin-debug/
+bin-release/
+.settings/
+*.swf
+*.air
+*.ipa
+*.apk
+
 # Angular dependencies and build output
 **/node_modules/
 **/dist/
